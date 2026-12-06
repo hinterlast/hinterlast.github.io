@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Электризация воздушного шарика</title>
+<style>
+:root{color-scheme:light;--ink:#313b48;--muted:#687482;--line:#dce2e7;--plus:#b64b4c;--minus:#356ca6;--green:#367865;--paper:#fff;--soft:#f4f7f8}*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.45}main{max-width:920px;margin:0 auto;padding:24px 24px 20px}h1{font-size:clamp(21px,3vw,29px);font-weight:680;letter-spacing:-.025em;margin:0 0 6px}p{margin:0}.intro{font-size:15px;color:var(--muted);margin-bottom:18px}.panel{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--paper)}.charges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:13px 15px;border-bottom:1px solid var(--line)}.meter{min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:var(--muted);white-space:nowrap}.meter strong{font-size:14px;min-width:36px;text-align:center;padding:3px 8px;border-radius:7px;background:#edf0f2;color:#56626e;font-weight:650;font-variant-numeric:tabular-nums}.meter strong.pos{background:#fae6e3;color:var(--plus)}.meter strong.neg{background:#e2edfa;color:var(--minus)}.stage{display:block;width:100%;height:auto;background:#f8fafb;touch-action:none;user-select:none;-webkit-user-select:none}.stage text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.balloon{cursor:grab;outline:none}.balloon.dragging{cursor:grabbing}.balloon:focus-visible .focus-ring{opacity:1}.charge-symbol{pointer-events:none}.controls{display:flex;align-items:center;gap:18px;padding:13px 16px;flex-wrap:wrap;border-top:1px solid var(--line)}label{display:inline-flex;align-items:center;gap:7px;font-size:14px;cursor:pointer;white-space:nowrap}input[type=checkbox]{accent-color:#487e70;width:17px;height:17px;margin:0}button{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #d5dce1;border-radius:9px;padding:8px 12px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}button:hover{background:#f2f5f6}button:focus-visible,input:focus-visible{outline:2px solid #487e70;outline-offset:3px}.reset{margin-left:auto}.explanation{display:flex;gap:11px;align-items:flex-start;margin-top:13px;padding:13px 15px;border-radius:12px;background:#eef5f2;min-height:84px}.explanation .dot{width:26px;height:26px;flex:none;border-radius:50%;background:#dcebe5;color:#397561;display:grid;place-items:center;font-size:16px;font-weight:650}.explanation strong{font-size:15px;font-weight:660;display:block;margin-bottom:3px}.explanation p{font-size:14px;color:#4d635c}.footer{margin-top:11px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 16px}.hidden{display:none!important}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}@media(max-width:550px){main{padding:14px 10px}.intro{font-size:13px;margin-bottom:12px}.charges{padding:10px 5px;gap:3px}.meter{font-size:12px;gap:4px;flex-direction:column}.meter strong{font-size:12px;padding:2px 6px}.controls{gap:10px;padding:10px}.controls label,button{font-size:12px}.reset{margin-left:0}.explanation{padding:11px;min-height:105px}.footer{font-size:11px}}
+</style>
+</head>
+<body><main>
+<h1>Электризация воздушного шарика</h1>
+<p class="intro">Потри шарик о шерстяной свитер, а затем поднеси его к стене и отпусти.</p>
+<div class="panel">
+<div class="charges" id="meters" aria-label="Суммарные заряды тел">
+<div class="meter">Свитер <strong id="qSweater">0</strong></div><div class="meter">Шарик <strong id="qBalloon">0</strong></div><div class="meter">Стена <strong>0</strong></div>
+</div>
+<svg id="stage" class="stage" viewBox="0 0 820 350" xmlns="http://www.w3.org/2000/svg" aria-label="Свитер слева, воздушный шарик посередине, стена справа">
+<defs>
+<pattern id="knit" width="13" height="17" patternUnits="userSpaceOnUse"><path d="M3 2 L6.5 8 L10 2 M3 10 L6.5 16 L10 10" fill="none" stroke="#a398ba" stroke-width="1.25" opacity=".55"/></pattern>
+<pattern id="brick" width="78" height="52" patternUnits="userSpaceOnUse"><path d="M0 0 H78 M0 26 H78 M20 0 V26 M59 26 V52" fill="none" stroke="#bfc8d0" stroke-width="1" opacity=".68"/></pattern>
+<radialGradient id="balloonFill" cx=".32" cy=".24" r=".84"><stop offset="0" stop-color="#ffebad"/><stop offset="1" stop-color="#edbe62"/></radialGradient>
+<linearGradient id="wallFill" x1="0" x2="1"><stop offset="0" stop-color="#dce3e8"/><stop offset="1" stop-color="#e8edf0"/></linearGradient>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#526b72"/></marker>
+<path id="sweaterShape" d="M94 61 L120 46 Q150 76 181 46 L207 61 L259 129 L226 154 L211 134 L211 291 Q150 298 89 291 L89 134 L74 154 L41 129 Z"/>
+</defs>
+<!-- Static scenery -->
+<path d="M17 321 H803" stroke="#e1e6e9" stroke-dasharray="3 6"/>
+<use href="#sweaterShape" fill="#d5cee5" stroke="#a79cbd" stroke-width="2" stroke-linejoin="round"/>
+<use href="#sweaterShape" fill="url(#knit)"/>
+<path d="M120 47 Q150 77 181 47 M92 279 Q150 287 208 279 M50 119 L78 141 M250 119 L222 141" fill="none" stroke="#a79cbd" stroke-width="6" stroke-linecap="round"/>
+<rect x="687" y="29" width="113" height="285" rx="3" fill="url(#wallFill)" stroke="#b8c2ca" stroke-width="1.5"/>
+<rect x="688" y="30" width="111" height="283" fill="url(#brick)"/>
+<path d="M687 30 V313" stroke="#a9b5bf" stroke-width="2"/>
+<g fill="#687482" text-anchor="middle" font-size="14" font-weight="550"><text x="150" y="338">Шерстяной свитер</text><text x="744" y="338">Стена</text></g>
+<g id="sweaterCharges" class="charge-symbol"></g><g id="wallCharges" class="charge-symbol"></g>
+<g id="balloon" class="balloon" tabindex="0" role="button" aria-label="Воздушный шарик. Перетаскивай мышью или перемещай клавишами со стрелками. Нажми пробел, чтобы отпустить.">
+<ellipse class="focus-ring" rx="70" ry="88" fill="none" stroke="#467c70" stroke-width="2" stroke-dasharray="4 5" opacity="0"/>
+<path d="M0 76 L-9 90 Q0 93 9 90 Z" fill="#dba94e" stroke="#bd913d" stroke-width="1.2"/>
+<path d="M0 91 C-12 98 12 104 2 114" fill="none" stroke="#8795a1" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>
+<ellipse rx="63" ry="80" fill="url(#balloonFill)" stroke="#d0a04a" stroke-width="1.6"/>
+<ellipse cx="-28" cy="-43" rx="10" ry="19" transform="rotate(28 -28 -43)" fill="#fff8db" opacity=".75"/>
+<g id="balloonCharges" class="charge-symbol"></g>
+</g>
+<g id="transfers" pointer-events="none"></g>
+<g id="force" pointer-events="none" visibility="hidden"><line id="forceLine" stroke="#526b72" stroke-width="2.5" stroke-linecap="round" marker-end="url(#arrow)"/><text id="forceLabel" font-size="13" font-weight="650" fill="#526b72" text-anchor="middle">F</text></g>
+<g id="initialHint" pointer-events="none"><rect x="339" y="293" width="164" height="28" rx="14" fill="#fff" stroke="#e0e5e9"/><text x="421" y="312" fill="#687482" text-anchor="middle" font-size="12.5">Перетащи шарик ←</text></g>
+</svg>
+<div class="controls"><label><input id="showCharges" type="checkbox" checked>Показать заряды</label><label><input id="showForce" type="checkbox">Показать силу</label><button class="reset" id="reset"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 1 3 6.7M3 5v7h7"/></svg>Начать заново</button></div>
+</div>
+<div class="explanation" aria-live="polite"><div class="dot" aria-hidden="true">i</div><div><strong id="messageTitle"></strong><p id="message"></p></div></div>
+<div class="footer"><span>Качественная модель: заряды и расстояния показаны условно.</span><span id="legend"><span style="color:var(--plus)">⊕</span> положительный заряд &nbsp; <span style="color:var(--minus)">⊖</span> отрицательный заряд</span></div>
+</main>
+<script>
+'use strict';
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const stage=$('stage'), balloon=$('balloon'), sc=$('sweaterCharges'), bc=$('balloonCharges'), wc=$('wallCharges'), transfers=$('transfers');
+const maxCharge=8, wallX=687, radius=63, maxX=wallX-radius, initial={x:421,y:166};
+let x=initial.x,y=initial.y,q=0,rub=0,drag=null,keyboard=false,engaged=false,vx=0,vy=0,particles=[],last=0,statusKey='';
+const sweaterSites=[[117,101],[174,101],[116,144],[174,144],[116,187],[174,187],[116,230],[174,230]];
+const balloonSites=[[-26,-37],[22,-37],[-28,-11],[25,-11],[-28,15],[24,15],[-23,42],[20,42]];
+const extraSites=[[0,-62],[-43,-44],[42,-44],[-48,1],[48,1],[-40,47],[40,47],[0,62]];
+const wallSites=[];for(let j=0;j<7;j++)for(let i=0;i<2;i++)wallSites.push([712+i*53,51+j*40]);
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(parent)parent.append(e);return e;}
+function sign(parent,kind,r=7.1){const g=el('g',{},parent);el('circle',{r,fill:kind==='+'?'#fae3df':'#e0edff',stroke:kind==='+'?'#e7b6af':'#b8cde7','stroke-width':.6},g);el('path',{d:kind==='+'?'M-3.5 0 H3.5 M0 -3.5 V3.5':'M-3.5 0 H3.5',stroke:kind==='+'?'#b64b4c':'#356ca6','stroke-width':1.45,'stroke-linecap':'round'},g);return g;}
+const place=(g,a,b)=>g.setAttribute('transform',`translate(${a} ${b})`);
+const sweaterPairs=sweaterSites.map(([a,b])=>{let p=sign(sc,'+'),n=sign(sc,'−');place(p,a-8,b);place(n,a+8,b);return {p,n};});
+balloonSites.forEach(([a,b])=>{place(sign(bc,'+',6.7),a-7.5,b);place(sign(bc,'−',6.7),a+7.5,b);});
+const extra=extraSites.map(([a,b])=>{let g=sign(bc,'−',6.7);place(g,a,b);return g;});
+const dipoles=wallSites.map(([a,b],i)=>{let g=el('g',{},wc);let shell=el('ellipse',{rx:19,ry:9.5,fill:'#fff','fill-opacity':.6,stroke:'#c2ccd4','stroke-width':.75},g);return {a,b,g,shell,base:[0,Math.PI,Math.PI/2,-Math.PI/2][(i*3+Math.floor(i/2))%4],p:sign(g,'+',6.2),n:sign(g,'−',6.2)};});
+const clamp=(z,a,b)=>Math.max(a,Math.min(b,z));
+function contact(px=x,py=y){return px>=76&&px<=258&&py>=89&&py<=279;}
+function wallGap(){return wallX-(x+radius);}
+function attraction(){if(!q)return null;const dy=clamp(y,116,235)-y;const sx=150-x,ds=Math.hypot(sx,dy);const swGap=Math.max(0,x-211-radius);const wgap=Math.max(0,wallGap());const swStrength=(q/maxCharge)**2*1/(1+Math.pow(swGap/62,2));const wallStrength=(q/maxCharge)**2*.78/(1+Math.pow(wgap/45,2));
+if(x<360&&swGap<135&&swStrength>.012)return {kind:'sweater',tx:150,ty:clamp(y,116,235),strength:swStrength,dx:ds>5?sx/ds:0,dy:ds>5?dy/ds:0};
+if(wgap<155&&wallStrength>.008)return {kind:'wall',tx:maxX,ty:y,strength:wallStrength,dx:1,dy:0};return null;}
+function updateCharges(){sweaterPairs.forEach(({n},i)=>n.setAttribute('visibility',i<q?'hidden':'visible'));extra.forEach((g,i)=>g.setAttribute('visibility',i<q&&!particles.some(p=>p.index===i)?'visible':'hidden'));for(const [id,val] of [['qSweater',q],['qBalloon',-q]]){const e=$(id);e.textContent=val===0?'0':(val>0?'+':'−')+Math.abs(val)+'e';e.className=val===0?'':val>0?'pos':'neg';}}
+function transfer(){if(q>=maxCharge)return;const [a,b]=sweaterSites[q], [ex,ey]=extraSites[q];const g=sign(transfers,'−',7.4);particles.push({g,a:a+8,b,ex,ey,t:0,index:q});q++;updateCharges();}
+function updateDipoles(){for(const d of dipoles){const dx=x-d.a,dy=y-d.b,dist=Math.hypot(dx,dy);const gap=Math.max(0,dist-radius);const strength=q/maxCharge*Math.exp(-gap/85);const shift=9.7*strength;const angle=Math.atan2(-dy,-dx); // negative side points away from the balloon
+// At rest the two signs share the same centre physically; a small visual separation makes both visible.
+const delta=Math.atan2(Math.sin(angle-d.base),Math.cos(angle-d.base));const theta=d.base+delta*Math.min(1,strength*3);const len=7.0+shift;place(d.g,d.a,d.b);d.shell.setAttribute('rx',Math.max(16,len+8));d.shell.setAttribute('transform',`rotate(${theta*180/Math.PI})`);place(d.p,-Math.cos(theta)*len,-Math.sin(theta)*len);place(d.n,Math.cos(theta)*len,Math.sin(theta)*len);}}
+const msgs={start:['Все тела нейтральны','Перетащи шарик к свитеру и несколько раз проведи им вверх-вниз.'],neutral:['Шарик ещё не заряжен','Пока нет избытка или недостатка электронов, заметного электростатического притяжения нет.'],rub0:['Электризация трением','Двигай шарик вверх-вниз по свитеру. Электроны будут переходить с шерсти на шарик.'],rub:['Электризация трением','Электроны переходят со свитера на шарик. Свитер заряжается положительно, а шарик — отрицательно.'],full:['Шарик зарядился','Теперь отнеси его от свитера. Поднеси к стене и отпусти.'],sweater:['Притяжение разноимённых зарядов','Положительно заряженный свитер и отрицательно заряженный шарик притягиваются.'],wall:['Поляризация диэлектрика','В частицах стены связанные заряды немного смещаются друг относительно друга: положительные — ближе к шарику, отрицательные — дальше. Стена нейтральна.'],stuck:['Шарик притягивается к нейтральной стене','Ближайшие к шарику положительные заряды притягивают его сильнее, чем более далёкие отрицательные отталкивают.'],free:['Заряд сохраняется','Шарик унёс электроны со свитера. Поднеси его к стене, чтобы увидеть поляризацию.']};
+function setStatus(key){if(statusKey===key)return;statusKey=key;$('messageTitle').textContent=msgs[key][0];$('message').textContent=msgs[key][1];}
+function render(){place(balloon,x,y);updateDipoles();const a=attraction();const held=!!drag||keyboard;let key='start';if(engaged){if(held&&contact())key=q===0?'rub0':q===maxCharge?'full':'rub';else if(q===0)key='neutral';else if(a?.kind==='wall')key=wallGap()<2&&!held?'stuck':'wall';else if(a?.kind==='sweater')key='sweater';else key='free';}setStatus(key);$('initialHint').setAttribute('visibility',engaged?'hidden':'visible');
+const visible=$('showForce').checked&&a&&Math.hypot(a.dx,a.dy)>.1;$('force').setAttribute('visibility',visible?'visible':'hidden');if(visible){let len=18+70*a.strength,fx=x+a.dx*len,fy=y+a.dy*len;const line=$('forceLine');for(const [k,v] of Object.entries({x1:x,y1:y,x2:fx,y2:fy}))line.setAttribute(k,v);$('forceLabel').setAttribute('x',(x+fx)/2);$('forceLabel').setAttribute('y',(y+fy)/2-10);}}
+function move(nx,ny){let ox=x,oy=y;x=clamp(nx,65,maxX);y=clamp(ny,89,235);if(contact(x,y)&&contact(ox,oy)&&q<maxCharge){rub+=Math.abs(y-oy)+.30*Math.abs(x-ox);while(rub>=24&&q<maxCharge){rub-=24;transfer();}}else if(!contact())rub=0;render();}
+function point(e){let p=stage.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(stage.getScreenCTM().inverse());}
+balloon.addEventListener('pointerdown',e=>{if(drag||e.button!==0)return;e.preventDefault();let p=point(e);drag={id:e.pointerId,dx:p.x-x,dy:p.y-y};keyboard=false;engaged=true;vx=vy=0;balloon.setPointerCapture(e.pointerId);balloon.classList.add('dragging');render();});
+balloon.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e);move(p.x-drag.dx,p.y-drag.dy);});
+function release(e){if(!drag||drag.id!==e.pointerId)return;drag=null;balloon.classList.remove('dragging');vx=vy=0;render();}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])balloon.addEventListener(type,release);
+balloon.addEventListener('keydown',e=>{const d={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];if(d){e.preventDefault();keyboard=true;engaged=true;vx=vy=0;move(x+d[0],y+d[1]);}else if(e.key===' '||e.key==='Enter'||e.key==='Escape'){e.preventDefault();keyboard=false;render();}});
+balloon.addEventListener('blur',()=>{keyboard=false;});
+function animate(now){const dt=Math.min(.035,(now-last)/1000||.016);last=now;if(!drag&&!keyboard){const a=attraction();if(a){let dx=a.tx-x,dy=a.ty-y,dist=Math.hypot(dx,dy);if(dist>.35){const speed=35+220*Math.sqrt(a.strength);const gain=Math.min(speed,dist*8);vx+=(dx/dist*gain-vx)*Math.min(1,dt*11);vy+=(dy/dist*gain-vy)*Math.min(1,dt*11);x=clamp(x+vx*dt,65,maxX);y=clamp(y+vy*dt,89,235);if(Math.hypot(a.tx-x,a.ty-y)<.6){x=a.tx;y=a.ty;vx=vy=0;}}else{x=a.tx;y=a.ty;vx=vy=0;}}else{vx=vy=0;}}
+for(const p of particles){p.t+=dt*2.8;const t=clamp(p.t,0,1);place(p.g,p.a+(x+p.ex-p.a)*t,p.b+(y+p.ey-p.b)*t-14*Math.sin(Math.PI*t));if(t===1){p.g.remove();extra[p.index].setAttribute('visibility','visible');}}particles=particles.filter(p=>p.t<1);render();requestAnimationFrame(animate);}
+$('showCharges').addEventListener('change',()=>{const show=$('showCharges').checked;for(const g of [sc,bc,wc,transfers])g.style.display=show?'':'none';$('meters').style.visibility=show?'visible':'hidden';$('legend').classList.toggle('hidden',!show);});
+$('showForce').addEventListener('change',render);
+$('reset').addEventListener('click',()=>{if(drag&&balloon.hasPointerCapture(drag.id))balloon.releasePointerCapture(drag.id);drag=null;keyboard=false;balloon.classList.remove('dragging');x=initial.x;y=initial.y;q=rub=vx=vy=0;engaged=false;particles.forEach(p=>p.g.remove());particles=[];updateCharges();render();});
+updateCharges();render();requestAnimationFrame(animate);
+</script></body></html>
